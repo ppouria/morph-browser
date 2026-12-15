@@ -14,7 +14,7 @@ const KERNEL_INFO = [
     id: 'chrome',
     label: 'Google Chrome',
     prefix: 'Chrome',
-    description: 'Official stable builds. Widest site compatibility; on Linux the version is downloaded.',
+    description: 'Official stable builds. Widest site compatibility; on Linux and Windows the version is downloaded.',
   },
   {
     id: 'cft',

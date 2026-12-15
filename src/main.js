@@ -98,6 +98,8 @@ function ensureDevDesktopEntry() {
 }
 
 const VENDOR_DIR = path.join(__dirname, '..', 'vendor', 'chromium');
+// Systems where the Google Chrome kernel downloads a build per version.
+const CHROME_DOWNLOADS = process.arch === 'x64' && ['linux', 'win32'].includes(process.platform);
 const running = new Map(); // profile id -> { child, relay, cdp, debugPort, executable }
 
 const pendingUsage = new Map(); // profile id -> bytes waiting for the next store flush
@@ -601,8 +603,8 @@ async function launchProfile(id) {
     if (native && !profile.browserVersion) throw new Error('Pick a fingerprint build for this profile first.');
     let executable = customPath;
     if (!executable) {
-      if (kernel === 'chrome' && process.platform !== 'linux') {
-        // Google publishes Chrome builds for Linux only; other systems use the installed app.
+      if (kernel === 'chrome' && !CHROME_DOWNLOADS) {
+        // Google publishes per-version Chrome builds for Linux and Windows only; macOS uses the installed app.
         executable = findChromium({ configuredPath: store.getSettings().chromiumPath, vendorDir: VENDOR_DIR });
       } else if (kernel === 'chrome') {
         executable = profile.browserVersion
@@ -636,12 +638,12 @@ async function launchProfile(id) {
       ? await lookupGeo(exitProxy, { upstream: chosen.proxy ? upstream : null })
       : null;
 
-    // A Chrome install on macOS/Windows is not a downloaded build, so the stored version can be
+    // A Chrome install on macOS is not a downloaded build, so the stored version can be
     // stale or absent; the binary's real major is the only safe one there.
     const detectedMajor = await detectBrowserMajor(executable);
     const useStoredVersion = Boolean(profile.browserVersion)
       && profile.browserVersion !== 'latest'
-      && !(kernel === 'chrome' && process.platform !== 'linux');
+      && !(kernel === 'chrome' && !CHROME_DOWNLOADS);
     const effectiveVersion = useStoredVersion ? profile.browserVersion : detectedMajor;
 
     const resolved = resolveFingerprint(profile.fingerprint, {
@@ -1069,8 +1071,9 @@ function setupIpc() {
     const installedList = kernels.listInstalled(kernel);
     const installed = new Set(installedList);
     for (const version of installedList) installed.add(version.split('.')[0]);
+    // Linux shows the fixed major list; Windows shows the majors Google's update server still serves.
     const majors = kernel === 'chrome'
-      ? (process.platform === 'linux' && process.arch === 'x64' ? MAJOR_OPTIONS : [])
+      ? (!CHROME_DOWNLOADS ? [] : process.platform === 'linux' ? MAJOR_OPTIONS : await kernels.listVersions('chrome').catch(() => []))
       : await kernels.listVersions(kernel).catch(() => []);
     return majors.map((major) => ({ major, installed: installed.has(major) }));
   });
@@ -1363,6 +1366,9 @@ if (!app.requestSingleInstanceLock()) {
     });
     setupIpc();
     createWindow();
+    // On Windows the Chrome version list takes one update-server request per major, so it is
+    // fetched in the background now and the profile dialog finds it ready.
+    if (CHROME_DOWNLOADS && process.platform === 'win32') kernels.listVersions('chrome').catch(() => {});
     if (store.getSettings().updates?.checkOnLaunch !== false) {
       setTimeout(() => updater.check(), 4000);
     }

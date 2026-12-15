@@ -19,7 +19,9 @@ on the local machine: there is no account, no cloud sync and no team service.
 
 - Supported kernels: Google Chrome, Chrome for Testing, Chromium snapshot, ungoogled-chromium,
   Fingerprint Chromium, Brave, Thorium and Firefox.
-- Google publishes Chrome builds for Linux only, so macOS and Windows use the installed Chrome.
+- Google Chrome versions are downloaded on Linux (from Google's `.deb` pool) and on Windows (the
+  official installer from Google's update server, unpacked without being installed). Windows offers
+  the majors Google still serves, roughly the latest ten. macOS uses the installed Chrome.
   Firefox has no Windows archive, so an installed Firefox or a custom binary is used there.
 - Linux arm64 has no Chrome for Testing or Chromium snapshot build; the other kernels are used.
 - A missing build is downloaded when a profile using it starts. The sidebar shows the progress and
