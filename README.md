@@ -1,8 +1,50 @@
-# Morph Browser
+<p align="center">
+  <img src="build/icon.png" alt="Morph Browser logo" width="128" height="128">
+</p>
+
+<h1 align="center">Morph Browser</h1>
+
+<p align="center">
+  Isolated browser profiles with their own data, proxy and fingerprint.<br>
+  <a href="https://github.com/ppouria/morph-browser/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ppouria/morph-browser?label=latest"></a>
+  <a href="https://github.com/ppouria/morph-browser/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/ppouria/morph-browser/total"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/ppouria/morph-browser"></a>
+</p>
 
 Morph Browser runs several isolated browser profiles on one computer. Each profile keeps its own
 cookies, storage, cache, proxy and fingerprint, so accounts do not share a session. Everything stays
 on the local machine: there is no account, no cloud sync and no team service.
+
+## Download
+
+Latest version: **1.9.0**. Download the file for your system, run it, and create your first profile.
+
+| System | Download | Notes |
+| --- | --- | --- |
+| Windows | [Installer (.exe)](https://github.com/ppouria/morph-browser/releases/download/v1.9.0/morph-browser-1.9.0-windows-setup.exe) | Recommended; updates itself |
+| Windows | [Portable (.exe)](https://github.com/ppouria/morph-browser/releases/download/v1.9.0/morph-browser-1.9.0-windows-portable.exe) | No install; does not update itself |
+| macOS (Apple Silicon) | [morph-browser-1.9.0-macos-arm64.dmg](https://github.com/ppouria/morph-browser/releases/download/v1.9.0/morph-browser-1.9.0-macos-arm64.dmg) | M1 and newer |
+| macOS (Intel) | [morph-browser-1.9.0-macos-x64.dmg](https://github.com/ppouria/morph-browser/releases/download/v1.9.0/morph-browser-1.9.0-macos-x64.dmg) | |
+| Linux | [AppImage](https://github.com/ppouria/morph-browser/releases/download/v1.9.0/morph-browser-1.9.0-linux-x86_64.AppImage) | `chmod +x` it, then run; updates itself |
+| Linux (Debian/Ubuntu) | [.deb](https://github.com/ppouria/morph-browser/releases/download/v1.9.0/morph-browser-1.9.0-linux-amd64.deb) | `sudo apt install ./morph-browser-1.9.0-linux-amd64.deb` |
+
+Older versions and release notes are on the [releases page](https://github.com/ppouria/morph-browser/releases). The macOS builds are unsigned, so
+the first launch may need **Open Anyway** in System Settings → Privacy & Security. Windows SmartScreen
+may ask to confirm with **More info → Run anyway**.
+
+## Screenshots
+
+![Profiles list with a running profile](docs/screenshots/profiles.png)
+
+| Profile editor: pick a Chrome version | Chrome version downloading on Windows |
+| --- | --- |
+| ![New profile dialog with the Chrome version list](docs/screenshots/profile-editor.png) | ![Download progress for Chrome 156](docs/screenshots/chrome-download.png) |
+
+| Connection check inside a running profile | Saved proxies |
+| --- | --- |
+| ![Start page of a running profile](docs/screenshots/running-profile.png) | ![Proxies page](docs/screenshots/proxies.png) |
+
+The screenshots use test profiles and documentation-only addresses.
 
 ## Profiles
 
