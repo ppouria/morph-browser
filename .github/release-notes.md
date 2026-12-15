@@ -1,44 +1,44 @@
-# Morph Browser 1.8.0
+# Morph Browser 1.9.0
 
-This release lets the MCP server serve clients beyond localhost, including Tailscale.
+This release downloads Google Chrome versions on Windows, the same way it already does on Linux.
 
-## MCP network binding
+## Chrome versions on Windows
 
-- The **MCP** tab now has a **Listen address**: keep `127.0.0.1` for local-only, use `0.0.0.0` for
-  Tailscale/LAN, or bind a specific interface address.
-- A **public address** field controls the host used in copied endpoints and client configs (for
-  example a Tailscale IP or MagicDNS name).
-- The tab lists detected IPv4 interfaces, including `tailscale0`, and warns when the server leaves
-  loopback. The bearer token is still required for every request.
-- IPv6 literals are accepted with or without brackets; the Host allow-list handles them correctly.
+- The **Google Chrome** kernel on Windows now lists real versions (for example 159, 158 … 146) and
+  downloads the one a profile picks, instead of always using the installed Chrome.
+- Builds come from Google's own update server with version pinning, the source Chrome itself and
+  enterprise policy use. Every installer is the official signed build from `dl.google.com` and is
+  checked against the SHA-256 Google publishes.
+- The browser is read out of the installer and unpacked with the system `tar`; nothing is installed
+  system-wide, and every version lives in its own folder next to the others.
+- Downloads use compressed transfer (about 250 MB instead of 500 MB), show the real progress, and
+  resume after a dropped connection.
+- The version list is fetched in the background at startup, so the profile dialog finds it ready.
+  A major whose lookup fails is skipped instead of failing the whole list.
 
-## Cross-platform MCP fixes
+## Fixes
 
-- MCP-created profiles pick the newest available cached Chromium build when no version is given, so
-  creation is launch-ready on Linux and on fresh installs.
-- Browser control returns a clear error for Firefox profiles; profile tools still work there.
-- Windows stdio configs use `npx.cmd`.
-- Detected network interfaces use the platform's `os.networkInterfaces()` data, with both string and
-  numeric IPv4 family values handled.
+- On Windows the app no longer runs `chrome.exe --version` to detect a build's version; that opened
+  a browser window. The version folder next to the binary is read instead.
 
-## From 1.7.0
+## From 1.8.0
 
-- Dedicated MCP tab, local server, token, client config, profile and browser tools.
-- Extensions tab, background traffic reduction, per-profile proxy traffic, timezone fix and windowed
-  fullscreen.
+- MCP listen address for Tailscale/LAN, public address field and interface list.
+- MCP tab, local server, token, client config, profile and browser tools.
 
 ## Limits
 
-Exposing MCP beyond localhost gives other devices access to the token-protected endpoint. Use
-Tailscale ACLs or a firewall, keep the token private, and disable the server when not in use.
+Google's update server only serves the most recent majors on Windows (roughly the last ten), so
+older versions such as 145 are not offered there. Linux keeps its longer list; macOS still uses the
+installed Chrome.
 
 Browser-level fixes cannot hide TLS/JA3, HTTP/2 fingerprints, WebGL capability limits or behaviour.
 Do not use this project to bypass identity, payment or KYC checks.
 
 ## Install
 
-- Windows: `morph-browser-1.8.0-windows-setup.exe` or portable
-- macOS: `morph-browser-1.8.0-macos-arm64.dmg` / `morph-browser-1.8.0-macos-x64.dmg`
-- Linux: `morph-browser-1.8.0-linux-x86_64.AppImage` or `morph-browser-1.8.0-linux-amd64.deb`
+- Windows: `morph-browser-1.9.0-windows-setup.exe` or portable
+- macOS: `morph-browser-1.9.0-macos-arm64.dmg` / `morph-browser-1.9.0-macos-x64.dmg`
+- Linux: `morph-browser-1.9.0-linux-x86_64.AppImage` or `morph-browser-1.9.0-linux-amd64.deb`
 
 Profile data is kept on update and uninstall.
