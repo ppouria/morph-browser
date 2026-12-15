@@ -69,9 +69,26 @@ function findChromium({
 
 // The real major version of a binary, so an automatic user-agent can never disagree with the
 // Client Hints the same binary sends. Cached per executable; a failure is cached as null.
-function detectBrowserMajor(executable, { run = execFileAsync } = {}) {
+// On Windows `chrome.exe --version` opens a browser window instead of printing, so the version
+// folder Chromium-based installs keep next to the binary is read first.
+function windowsVersionDir(executable) {
+  try {
+    const versions = fs.readdirSync(path.dirname(executable))
+      .filter((name) => /^\d+\.\d+\.\d+\.\d+$/.test(name))
+      .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+    return versions.length ? versions[0].split('.')[0] : null;
+  } catch {
+    return null;
+  }
+}
+
+function detectBrowserMajor(executable, { run = execFileAsync, platform = process.platform } = {}) {
   if (majorCache.has(executable)) return majorCache.get(executable);
   const pending = (async () => {
+    if (platform === 'win32') {
+      const fromDir = windowsVersionDir(executable);
+      if (fromDir) return fromDir;
+    }
     try {
       const { stdout } = await run(executable, ['--version'], { timeout: 5000 });
       const match = /(\d+)\.\d+\.\d+\.\d+/.exec(String(stdout || ''));
